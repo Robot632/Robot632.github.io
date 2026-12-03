@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture and User Flow – Cartoon Stories Uploader</title>
+<style>
+  body { font-family: system-ui, Arial, sans-serif; margin: 0; padding: 30px 40px; color: #222; background: #fff; }
+  h1 { font-size: 1.6em; margin: 0 0 6px; }
+  h2 { font-size: 1.25em; margin: 28px 0 14px; }
+  .row { display: flex; align-items: center; gap: 0; flex-wrap: nowrap; }
+  .box { border: 2px solid #1a5fd0; border-radius: 10px; padding: 12px 14px; width: 190px; min-height: 70px; background: #eef4ff; font-size: 14px; line-height: 1.35; }
+  .box b { display: block; margin-bottom: 4px; font-size: 15px; }
+  .box.g { border-color: #c4302b; background: #fff0f0; }
+  .box.l { border-color: #2e7d32; background: #eefaf0; }
+  .arrow { width: 46px; text-align: center; font-size: 26px; color: #555; }
+  .note { font-size: 13px; color: #555; margin-top: 10px; }
+</style>
+</head>
+<body>
+<h1>Cartoon Stories Uploader</h1>
+<div class="note">Personal tool · one user (the channel owner) · runs only on the owner's PC</div>
+
+<h2 id="arch">Architecture Diagram</h2>
+<div class="row">
+  <div class="box l"><b>Owner's PC</b>Episode files in out/ready (MP4 + title, description)</div>
+  <div class="arrow">→</div>
+  <div class="box l"><b>Uploader script</b>Python, run on the PC. Refresh token kept in local .env file</div>
+  <div class="arrow">⇄</div>
+  <div class="box g"><b>Google OAuth 2.0</b>Desktop client · owner signs in once · scopes: youtube.upload, youtube.force-ssl</div>
+  <div class="arrow">→</div>
+  <div class="box g"><b>YouTube Data API v3</b>videos.insert, videos.list, channels.list, commentThreads.list</div>
+  <div class="arrow">→</div>
+  <div class="box g"><b>Owner's own YouTube channel</b>Public video + comments with votes</div>
+</div>
+<div class="note">No server, no database, no other users. Comment text is processed locally only to count votes and is not stored.</div>
+
+<h2 id="flow">User Flow Diagram</h2>
+<div class="row">
+  <div class="box"><b>1. Sign in (once)</b>Owner runs the script, browser opens Google consent screen, owner picks his channel and clicks Allow</div>
+  <div class="arrow">→</div>
+  <div class="box"><b>2. Episode ready</b>A finished episode is placed in out/ready</div>
+  <div class="arrow">→</div>
+  <div class="box"><b>3. Upload</b>Script calls videos.insert on the owner's channel (about 1 video per day)</div>
+  <div class="arrow">→</div>
+  <div class="box"><b>4. Read votes</b>Script calls commentThreads.list on the owner's own videos and counts votes</div>
+  <div class="arrow">→</div>
+  <div class="box"><b>5. Next episode</b>Owner uses the vote result to make the next episode</div>
+</div>
+<div class="note">Access can be revoked at any time at myaccount.google.com/permissions.</div>
+</body>
+</html>
